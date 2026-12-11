@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Medicine Redistribution System</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+    <header class="topbar">
+        <h1>Medicine Redistribution System</h1>
+        <p>Reduce medicine waste. Help facilities manage shortages.</p>
+    </header>
+
+    <nav class="navbar">
+        <button onclick="showSection('dashboard')">Dashboard</button>
+        <button onclick="showSection('inventory')">Medicine Inventory</button>
+        <button onclick="showSection('requests')">Facility Requests</button>
+        <button onclick="showSection('planner')">Redistribution Planner</button>
+        <button onclick="showSection('algorithms')">ADA Algorithms</button>
+    </nav>
+
+    <main class="container">
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section active">
+            <h2>Dashboard</h2>
+            <p class="subtitle">Overview of the medicine redistribution system.</p>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <h3 id="totalMedicines">0</h3>
+                    <p>Medicine Batches</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="totalQuantity">0</h3>
+                    <p>Total Units</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="totalRequests">0</h3>
+                    <p>Facility Requests</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3 id="expiringSoon">0</h3>
+                    <p>Expiring Within 30 Days</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Medicine Expiry Watchlist</h3>
+                <div id="expiryList"></div>
+            </div>
+
+            <div class="panel">
+                <h3>How the System Works</h3>
+                <p>Facilities list surplus medicine stock. Other facilities submit requests. The planner identifies possible matches and suggests transfers for review.</p>
+            </div>
+        </section>
+
+        <!-- INVENTORY -->
+        <section id="inventory" class="section">
+            <h2>Medicine Inventory</h2>
+            <p class="subtitle">Add and manage available medicine batches.</p>
+
+            <div class="panel">
+                <h3>Add Medicine Batch</h3>
+
+                <form id="medicineForm">
+                    <input type="text" id="medicineName" placeholder="Medicine name" required>
+                    <input type="text" id="facilityName" placeholder="Facility name" required>
+                    <input type="number" id="medicineQuantity" placeholder="Quantity" min="1" required>
+                    <input type="date" id="expiryDate" required>
+                    <input type="text" id="batchNumber" placeholder="Batch number" required>
+
+                    <select id="medicineCondition" required>
+                        <option value="">Select condition</option>
+                        <option value="Good">Good condition</option>
+                        <option value="Damaged">Damaged</option>
+                    </select>
+
+                    <button type="submit" class="primary-btn">Add Medicine</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>Available Medicine Stock</h3>
+                <input type="text" id="inventorySearch" placeholder="Search medicine..." oninput="renderInventory()">
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Medicine</th>
+                                <th>Facility</th>
+                                <th>Quantity</th>
+                                <th>Expiry</th>
+                                <th>Batch</th>
+                                <th>Condition</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- REQUESTS -->
+        <section id="requests" class="section">
+            <h2>Facility Requests</h2>
+            <p class="subtitle">Facilities can request medicines they need.</p>
+
+            <div class="panel">
+                <h3>Create Medicine Request</h3>
+
+                <form id="requestForm">
+                    <input type="text" id="requestFacility" placeholder="Requesting facility" required>
+                    <input type="text" id="requestMedicine" placeholder="Medicine name" required>
+                    <input type="number" id="requestQuantity" placeholder="Required quantity" min="1" required>
+
+                    <select id="requestPriority" required>
+                        <option value="">Select priority</option>
+                        <option value="High">High</option>
+                        <option value="Medium">Medium</option>
+                        <option value="Low">Low</option>
+                    </select>
+
+                    <button type="submit" class="primary-btn">Submit Request</button>
+                </form>
+            </div>
+
+            <div class="panel">
+                <h3>All Facility Requests</h3>
+                <div class="table-wrapper">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Facility</th>
+                                <th>Medicine</th>
+                                <th>Quantity</th>
+                                <th>Priority</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody id="requestTable"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- PLANNER -->
+        <section id="planner" class="section">
+            <h2>Redistribution Planner</h2>
+            <p class="subtitle">Find possible medicine matches using a greedy approach and transport planning.</p>
+
+            <div class="panel">
+                <h3>Transport Capacity</h3>
+                <label for="transportCapacity">Maximum number of units to transport:</label>
+                <input type="number" id="transportCapacity" value="100" min="1">
+                <button class="primary-btn" onclick="runPlanner()">Find Redistribution Matches</button>
+            </div>
+
+            <div class="panel">
+                <h3>Suggested Matches</h3>
+                <div id="plannerResults">
+                    <p>Click the button above to find possible matches.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Delivery Schedule (Demo)</h3>
+                <div id="scheduleResults">
+                    <p>Schedule suggestions will appear here.</p>
+                </div>
+            </div>
+
+            <div class="panel">
+                <h3>Sample Facility Route Network</h3>
+                <p>Example distances between four facilities, used to demonstrate Floyd-Warshall.</p>
+                <button class="primary-btn" onclick="runFloydWarshall()">Calculate Shortest Routes</button>
+                <div id="routeResults"></div>
+            </div>
+        </section>
+
+        <!-- ALGORITHMS -->
+        <section id="algorithms" class="section">
+            <h2>ADA Algorithms Used</h2>
+            <p class="subtitle">Learn how algorithm design helps the redistribution process.</p>
+
+            <div class="algorithm-card">
+                <h3>1. Greedy Algorithm</h3>
+                <p>Prioritizes requests and considers eligible stock with the earliest expiry date first.</p>
+            </div>
+
+            <div class="algorithm-card">
+                <h3>2. 0/1 Knapsack</h3>
+                <p>Selects whole proposed packages within a limited transport capacity while maximizing a priority score.</p>
+            </div>
+
+            <div class="algorithm-card">
+                <h3>3. Activity Selection</h3>
+                <p>Selects non-overlapping delivery time slots in the demonstration schedule.</p>
+            </div>
+
+            <div class="algorithm-card">
+                <h3>4. Floyd-Warshall</h3>
+                <p>Calculates shortest paths between every pair of facilities in the sample route network.</p>
+            </div>
+        </section>
+
+        <footer class="disclaimer">
+            <strong>Educational demonstration only:</strong> This prototype does not authorize medicine transfers. Real redistribution requires regulatory compliance, professional approval, batch traceability, and checks for storage, packaging, recalls, and product eligibility. Never transfer expired, recalled, damaged, or temperature-compromised medicines.
+        </footer>
+
+    </main>
+
+    <script src="app.js"></script>
+</body>
+</html>
